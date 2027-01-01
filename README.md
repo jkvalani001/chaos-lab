@@ -33,6 +33,12 @@ For a repeatable batch of three universes:
 python3 experiments/001-random-universe/main.py --seed 2027 --count 3
 ```
 
+The generator can also emit JSON for use by scripts:
+
+```bash
+python3 experiments/001-random-universe/main.py --seed 2027 --json
+```
+
 Each experiment keeps its own README and dependency notes so future projects
 can use the language and tools that suit them best.
 

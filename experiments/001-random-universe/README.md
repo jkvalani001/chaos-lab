@@ -25,6 +25,15 @@ Generate a small batch when you want to compare several realities:
 python3 experiments/001-random-universe/main.py --count 3
 ```
 
+For scripts, request JSON instead of the colorful report:
+
+```bash
+python3 experiments/001-random-universe/main.py --seed 42 --json
+```
+
+With `--count`, JSON contains an array of universe objects; without it, the
+single universe object is printed directly.
+
 Each run reports a universe name, age, galaxy and planet counts, civilization
 count, black holes, named civilizations with technology levels, and two
 unexpected cosmic events.
