@@ -35,6 +35,13 @@ class RandomUniverseTests(unittest.TestCase):
         self.assertIn("Unexpected events", output)
         self.assertIn(universe.name, output)
 
+    def test_serialize_returns_json_friendly_data(self):
+        universe = MODULE.generate_universe(MODULE.random.Random(5))
+        serialized = MODULE.serialize(universe, seed=5)
+        self.assertEqual(serialized["seed"], 5)
+        self.assertEqual(len(serialized["events"]), 2)
+        self.assertEqual(len(serialized["civilization_details"]), len(universe.civilization_details))
+
 
 if __name__ == "__main__":
     unittest.main()

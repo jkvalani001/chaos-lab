@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 from dataclasses import dataclass
@@ -109,11 +110,30 @@ def render(universe: Universe, colors: bool, seed: int | None = None) -> str:
     return "\n".join(output)
 
 
+def serialize(universe: Universe, seed: int | None = None) -> dict[str, object]:
+    """Return a JSON-friendly representation for scripts and future experiments."""
+    return {
+        "name": universe.name,
+        "age_years": universe.age_years,
+        "galaxies": universe.galaxies,
+        "planets": universe.planets,
+        "civilizations": universe.civilizations,
+        "black_holes": universe.black_holes,
+        "civilization_details": [
+            {"name": name, "technology": technology}
+            for name, technology in universe.civilization_details
+        ],
+        "events": list(universe.events),
+        **({"seed": seed} if seed is not None else {}),
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate a fictional random universe.")
     parser.add_argument("--seed", type=int, help="Use a fixed seed for a repeatable universe.")
     parser.add_argument("--count", type=int, default=1, help="Generate this many universes (default: 1).")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors.")
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report.")
     args = parser.parse_args()
     if args.count < 1:
         parser.error("--count must be at least 1")
@@ -125,6 +145,10 @@ def main() -> int:
     colors = sys.stdout.isatty() and not args.no_color
     rng = random.Random(args.seed)
     universes = [generate_universe(rng) for _ in range(args.count)]
+    if args.json:
+        payload = [serialize(universe, args.seed if args.count == 1 else None) for universe in universes]
+        print(json.dumps(payload[0] if args.count == 1 else payload, indent=2))
+        return 0
     for index, universe in enumerate(universes):
         if index:
             print()
